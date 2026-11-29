@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="からだノート" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="毎日の体重を記録するアプリ" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>からだノート</title>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <h1 id="barTitle">からだノート</h1>
+        <p id="barDate"></p>
+      </header>
+
+      <main id="main">
+        <section class="view home is-active" data-view="home">
+          <article class="now">
+            <p class="caption" id="latestDate"></p>
+            <p class="big"><strong id="currentWeight"></strong><span>kg</span></p>
+            <p class="diff" id="latestDiff"></p>
+          </article>
+
+          <button class="card goal" id="goalCard" type="button">
+            <span class="goal-top"><strong id="goalMain"></strong><span id="goalSub"></span></span>
+            <span class="track" id="goalTrack"><span id="goalBar"></span></span>
+            <span class="caption" id="forecast"></span>
+          </button>
+
+          <div class="recent" id="recent"></div>
+          <div class="spacer"></div>
+          <p class="streak" id="streak"></p>
+        </section>
+
+        <section class="view" data-view="chart">
+          <div class="segmented" id="rangeSelector" role="group" aria-label="表示期間">
+            <i class="seg-pill" aria-hidden="true"></i>
+            <button type="button" data-range="30">30日</button>
+            <button type="button" data-range="90">90日</button>
+            <button type="button" data-range="180">半年</button>
+            <button type="button" data-range="365">1年</button>
+            <button type="button" data-range="all">全期間</button>
+          </div>
+          <article class="card chart-card">
+            <div class="legend">
+              <span><i class="gain"></i>増量</span><span><i class="loss"></i>減量</span><span><i class="target"></i>目標</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="weightChart" role="img" aria-label="体重の推移グラフ"></canvas>
+              <p class="chart-empty" id="chartEmpty">記録が2件になると表示します</p>
+              <div class="chart-guide" id="chartGuide" hidden></div>
+              <output class="chart-tooltip" id="chartTooltip" hidden></output>
+            </div>
+          </article>
+          <div class="stats">
+            <article><span>期間の変化</span><strong id="periodChange"></strong></article>
+            <article><span>週あたり</span><strong id="weeklyChange"></strong></article>
+            <article><span>記録</span><strong id="recordCount"></strong></article>
+          </div>
+        </section>
+
+        <section class="view" data-view="calendar">
+          <div class="cal-head">
+            <button class="round" id="prevMonth" type="button" aria-label="前の月"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <h2 id="calendarMonth"></h2>
+            <button class="round" id="nextMonth" type="button" aria-label="次の月"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+          <div class="cal-grid" id="calendarGrid"></div>
+        </section>
+
+        <section class="view" data-view="settings">
+          <article class="card pad-lg">
+            <h2>目標</h2>
+            <form id="goalForm" novalidate>
+              <div class="mode" role="radiogroup" aria-label="目標タイプ">
+                <label><input type="radio" name="goalMode" value="loss" /><span>減量</span></label>
+                <label><input type="radio" name="goalMode" value="gain" /><span>増量</span></label>
+              </div>
+              <label class="field"><span>開始日</span><input id="goalStartDate" type="date" required /></label>
+              <label class="field"><span>目標体重（kg）</span><input id="goalWeight" type="text" inputmode="decimal" autocomplete="off" required /></label>
+              <button class="btn primary" type="submit">保存</button>
+            </form>
+            <div id="historyBox" hidden>
+              <h3>変更履歴</h3>
+              <div id="historyList"></div>
+            </div>
+          </article>
+          <article class="card pad-lg">
+            <h2>データ</h2>
+            <button class="btn tonal" id="exportData" type="button">CSVを書き出す</button>
+            <button class="btn tonal" id="importButton" type="button">CSVを読み込む</button>
+            <button class="btn tonal" id="revertImport" type="button" hidden>読込前に戻す</button>
+            <button class="btn tonal" id="restoreDeleted" type="button" hidden>削除を戻す</button>
+            <button class="btn text danger" id="clearData" type="button">すべて削除</button>
+          </article>
+          <input id="importFile" type="file" accept=".csv,text/csv" hidden />
+        </section>
+      </main>
+
+      <div class="dock" id="dock"><button class="btn primary record" id="recordButton" type="button"></button></div>
+
+      <nav class="tabs" id="tabs" aria-label="メニュー">
+        <i class="tab-pill" aria-hidden="true"></i>
+        <button type="button" data-target="home"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" /></svg><span>ホーム</span></button>
+        <button type="button" data-target="chart"><svg viewBox="0 0 24 24"><path d="M4 17l5-6 4 3.5L20 7" /></svg><span>推移</span></button>
+        <button type="button" data-target="calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></svg><span>カレンダー</span></button>
+        <button type="button" data-target="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg><span>設定</span></button>
+      </nav>
+    </div>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <section class="sheet" id="pad" role="dialog" aria-modal="true" aria-label="体重を入力" tabindex="-1" hidden>
+      <div class="sheet-head">
+        <button class="btn text" id="padClose" type="button">閉じる</button>
+        <label class="pad-date"><span id="padDateLabel"></span><input id="padDate" type="date" aria-label="記録する日" /></label>
+        <button class="btn text danger" id="padDelete" type="button">削除</button>
+      </div>
+      <p class="pad-value" aria-live="polite"><strong id="padValue"></strong><i aria-hidden="true"></i><span>kg</span></p>
+      <p class="pad-note" id="padNote" role="status"></p>
+      <div class="keys" id="keys">
+        <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+        <button type="button" data-key="." aria-label="小数点">.</button><button type="button" data-key="0">0</button>
+        <button type="button" data-key="back" aria-label="1文字消す"><svg viewBox="0 0 24 24"><path d="M9 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5-6zM11.5 9.5l5 5M16.5 9.5l-5 5" /></svg></button>
+      </div>
+      <button class="btn primary" id="padSave" type="button"></button>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastAction" hidden>取り消す</button></div>
+
+    <dialog id="dialog"><h2 id="dialogTitle"></h2><p id="dialogBody"></p><div class="dialog-actions" id="dialogActions"></div></dialog>
+
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
