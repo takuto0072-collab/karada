@@ -1,5 +1,5 @@
 // 版を上げるときは、この番号だけ変える
-const CACHE_NAME = "karada-v7";
+const CACHE_NAME = "karada-v8";
 const FILES = ["./", "./index.html", "./styles.css", "./core.js", "./app.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 // 全ファイルをサーバーから取り直す。1つでも失敗したら新版は使わず、今の版のまま
